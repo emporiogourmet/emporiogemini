@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Dono: a conta criada no Firebase. Troque COLE_AQUI_SEU_UID pelo UID da sua conta.
+    function dono() {
+      return request.auth != null && request.auth.uid == 'COLE_AQUI_SEU_UID';
+    }
+
+    // Garçom, cozinha e entregador: contas criadas pelo painel. Valem só enquanto estiverem ativas.
+    function garcom() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/acessos/garcom)
+        && get(/databases/$(database)/documents/acessos/garcom).data.ativo == true
+        && get(/databases/$(database)/documents/acessos/garcom).data.uid == request.auth.uid;
+    }
+    function cozinha() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/acessos/cozinha)
+        && get(/databases/$(database)/documents/acessos/cozinha).data.ativo == true
+        && get(/databases/$(database)/documents/acessos/cozinha).data.uid == request.auth.uid;
+    }
+    function entregador() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/acessos/entregador)
+        && get(/databases/$(database)/documents/acessos/entregador).data.ativo == true
+        && get(/databases/$(database)/documents/acessos/entregador).data.uid == request.auth.uid;
+    }
+
+    // Pedido feito pelo site (delivery): só criação, com formato validado.
+    function pedidoPublicoValido() {
+      let p = request.resource.data;
+      return p.keys().hasOnly(['criadoEm','origem','status','tipo','cliente','telefone','endereco','complemento','bairro','itens','subtotal','taxa','total','pagamento','troco','obs','mesa','fechadoEm','statusCozinha','statusCozinhaEm','localizacao','entregueEm'])
+        && p.origem == 'delivery' && p.status == 'novo' && p.statusCozinha == 'aguardando'
+        && p.tipo in ['entrega', 'retirada']
+        && p.cliente is string && p.cliente.size() > 0 && p.cliente.size() <= 80
+        && p.telefone is string && p.telefone.size() >= 8 && p.telefone.size() <= 20
+        && p.criadoEm is string
+        && p.itens is list && p.itens.size() > 0 && p.itens.size() <= 40
+        && p.subtotal is number && p.taxa is number && p.total is number
+        && p.subtotal >= 0 && p.taxa >= 0
+        && p.total >= (p.subtotal + p.taxa - 0.01)
+        && p.total > 0 && p.total < 100000
+        && (!('obs' in p) || (p.obs is string && p.obs.size() <= 300))
+        && p.pagamento in ['Pix', 'Cartão na entrega', 'Dinheiro']
+        && (!('localizacao' in p) || (
+              p.localizacao.lat is number && p.localizacao.lng is number
+              && p.localizacao.lat >= -90 && p.localizacao.lat <= 90
+              && p.localizacao.lng >= -180 && p.localizacao.lng <= 180));
+    }
+
+    // Leitura pública: cardápio da mesa, delivery, cartão de visitas e estado do dia.
+    match /cardapio/{doc}  { allow get: if true;  allow write: if dono(); }
+    match /fotos/{doc}     { allow get: if true;  allow write: if dono(); }
+    match /operacao/{doc}  { allow get: if true;  allow write: if dono(); }
+
+    // Dados internos do painel e contas de acesso: só o dono.
+    match /admin/{doc}     { allow read, write: if dono(); }
+    match /acessos/{doc}   { allow read, write: if dono(); }
+
+    // Histórico de alterações e cópias diárias: só o dono.
+    match /historico/{doc} { allow read, write: if dono(); }
+    match /backups/{doc}   { allow read, write: if dono(); }
+
+    // Pedidos.
+    // - Dono: tudo.
+    // - Garçom: cria e lê pedidos de mesa; fecha ou cancela conta de mesa.
+    // - Cozinha: lê os pedidos e altera só o andamento do preparo.
+    // - Entregador: lê só pedidos de delivery e marca como entregue (nada mais).
+    // - Site: só cria pedido de delivery válido.
+    match /pedidos/{doc} {
+      allow create: if dono()
+        || (garcom() && request.resource.data.origem == 'mesa' && request.resource.data.status == 'novo' && request.resource.data.statusCozinha == 'aguardando')
+        || pedidoPublicoValido();
+      allow read: if dono()
+        || (garcom() && resource.data.origem == 'mesa')
+        || cozinha()
+        || (entregador() && resource.data.origem == 'delivery');
+      // Garçom: só pode (a) fechar ou cancelar conta de mesa, alterando status, pagamento e hora de fechamento;
+      // (b) marcar a hora em que o prato foi servido. Nenhum outro campo (valor, itens, etc.).
+      allow update: if dono()
+        || (garcom() && resource.data.origem == 'mesa' && request.resource.data.origem == 'mesa'
+            && request.resource.data.status in ['entregue', 'cancelado']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'pagamento', 'fechadoEm']))
+        || (garcom() && resource.data.origem == 'mesa' && request.resource.data.origem == 'mesa'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['servidoEm']))
+        || (cozinha() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statusCozinha', 'statusCozinhaEm'])
+            && request.resource.data.statusCozinha in ['aguardando', 'preparo', 'pronto'])
+        || (entregador() && resource.data.origem == 'delivery' && request.resource.data.origem == 'delivery'
+            && ((request.resource.data.status == 'entregue'
+                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'entregueEm', 'pagamento', 'pagamentos', 'pagoEm', 'troco']))
+             || (request.resource.data.status == resource.data.status
+                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saiuEm', 'pagamento', 'pagamentos', 'troco']))));
+      allow delete: if dono();
+    }
+
+    // Todo o resto é bloqueado.
+    match /{document=**}   { allow read, write: if false; }
+  }
+}

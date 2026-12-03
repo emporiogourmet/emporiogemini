@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cozinha · Emporio Gourmet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--wood:#2c1810;--wood-2:#3d2314;--gold:#d4af37;--gold-soft:rgba(212,175,55,.35);--text:#f1e9dc;--muted:#b9a68f;--danger:#e57373;--ok:#7fbf7f;--warn:#e0b458;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;min-height:100vh;font-size:16px;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:1rem}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{background:transparent;border:1px solid var(--gold-soft);color:var(--text);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ouro{background:var(--gold);border-color:var(--gold);color:#1a0f08;font-weight:500}
+.btn.fino{min-height:36px;padding:6px 12px;font-size:.88rem}
+.btn.perigo{color:var(--danger);border-color:rgba(229,115,115,.5)}
+.erro{color:var(--danger);font-size:.9rem;margin-top:8px}
+.meta{color:var(--muted);font-size:.85rem}
+input[type=email],input[type=password]{width:100%;background:var(--wood);border:1px solid var(--wood-2);border-radius:8px;color:var(--text);padding:12px;margin-top:6px}
+input:focus{outline:none;border-color:var(--gold)}
+.topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(var(--wood),#1d0f09);border-bottom:1px solid var(--gold);padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.topo h1{font-family:var(--serif);color:var(--gold);font-size:1.5rem;font-weight:600;letter-spacing:.06em}
+.estado{font-size:.78rem;color:var(--muted)}
+.estado.erro{color:var(--danger)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.caixa{width:min(360px,100%);background:linear-gradient(160deg,var(--wood-2),var(--wood));border:1px solid var(--gold);border-radius:10px;padding:26px 22px;display:flex;flex-direction:column;gap:12px}
+.caixa h1{font-family:var(--serif);color:var(--gold);font-size:1.9rem;text-align:center}
+.caixa p{color:var(--muted);text-align:center;font-size:.92rem}
+.aviso{margin:10px 14px;padding:10px 14px;border:1px solid var(--danger);color:var(--danger);border-radius:8px;font-size:.92rem}
+/* colunas: no celular são abas; no computador, três colunas lado a lado */
+.colunas{display:flex;gap:8px;padding:10px 14px;position:sticky;top:64px;z-index:9;background:var(--bg);border-bottom:1px solid var(--wood-2)}
+.colunas button{flex:1;background:transparent;border:1px solid var(--wood-2);color:var(--muted);border-radius:999px;padding:9px 6px;min-height:44px;cursor:pointer;font-size:.92rem}
+.colunas button b{color:var(--gold);font-weight:600;margin-left:4px}
+.colunas button.on{background:var(--gold);border-color:var(--gold);color:#1a0f08}
+.colunas button.on b{color:#1a0f08}
+.quadro{display:grid;grid-template-columns:1fr;gap:12px;padding:12px 14px 40px}
+@media(min-width:900px){
+  .colunas{display:none}
+  .quadro{grid-template-columns:repeat(3,1fr);align-items:start}
+  .coluna{display:flex!important}
+}
+.coluna{display:flex;flex-direction:column;gap:10px;min-width:0}
+.coluna h2{font-family:var(--serif);color:var(--gold);font-size:1.3rem;display:none}
+@media(min-width:900px){.coluna h2{display:block;border-bottom:1px solid var(--gold-soft);padding-bottom:6px}}
+.ticket{background:linear-gradient(160deg,var(--wood-2),var(--wood));border:1px solid var(--gold-soft);border-left-width:6px;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ticket.verde{border-left-color:var(--ok)}
+.ticket.amarelo{border-left-color:var(--warn)}
+.ticket.vermelho{border-left-color:var(--danger)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cab b{font-family:var(--serif);font-size:1.5rem;color:var(--gold);font-weight:700}
+.tempo{font-size:.95rem;font-weight:500}
+.tempo.verde{color:var(--ok)}.tempo.amarelo{color:var(--warn)}.tempo.vermelho{color:var(--danger)}
+.itens{list-style:none;display:flex;flex-direction:column;gap:4px}
+.itens li{font-size:1.08rem;line-height:1.35}
+.obs{background:rgba(224,180,88,.12);border:1px dashed var(--warn);border-radius:8px;padding:8px 10px;color:var(--text);font-size:1rem}
+.obs b{color:var(--warn);font-weight:500}
+.acao{display:flex;gap:8px}
+.acao .btn{flex:1;font-size:1.02rem;min-height:50px}
+.vazio{color:var(--muted);font-style:italic;text-align:center;padding:24px 0;list-style:none}
+.tela-sem{padding:40px 14px;text-align:center;color:var(--muted)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../icones/icon-192.png">
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="caixa" id="formLogin" onsubmit="return false">
+    <h1>Cozinha</h1>
+    <p>Entre com a conta da cozinha.</p>
+    <input type="email" id="lEmail" autocomplete="username" placeholder="E-mail" aria-label="E-mail">
+    <input type="password" id="lSenha" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+    <p class="erro" id="lErro" hidden></p>
+    <button class="btn ouro" type="button" id="lEntrar">Entrar</button>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <header class="topo">
+    <span class="estado" id="estado"></span>
+    <h1>Cozinha</h1>
+    <button class="btn fino" type="button" id="sair">Sair</button>
+  </header>
+  <div class="aviso" id="avisoConexao" hidden></div>
+  <nav class="colunas" id="abasCol" aria-label="Colunas">
+    <button type="button" data-col="aguardando" class="on">Aguardando <b id="nAguardando">0</b></button>
+    <button type="button" data-col="preparo">Em preparo <b id="nPreparo">0</b></button>
+    <button type="button" data-col="pronto">Prontos <b id="nPronto">0</b></button>
+  </nav>
+  <div class="quadro">
+    <section class="coluna" data-col="aguardando"><h2>Aguardando <span class="meta" id="h-aguardando"></span></h2><div id="lista-aguardando"></div></section>
+    <section class="coluna" data-col="preparo"><h2>Em preparo</h2><div id="lista-preparo"></div></section>
+    <section class="coluna" data-col="pronto"><h2>Prontos</h2><div id="lista-pronto"></div></section>
+  </div>
+</main>
+
+<script>
+/* ===== Cozinha · Emporio Gourmet (andamento do preparo) ===== */
+const FB = { apiKey: 'AIzaSyBKJx04K3Ei8Sz-lr4csPN-Go33TehTL6s', projectId: 'empoprio' };
+const BASE = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/`;
+const CHAVE = 'emporio-cozinha-sessao';
+const PRONTO_MAX_MIN = 60;      // prontos saem da tela depois de 1 hora
+const JANELA_H = 8;             // pedidos das últimas 8 horas
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const minDesde = iso => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+const faixa = m => m < 10 ? 'verde' : m < 20 ? 'amarelo' : 'vermelho';
+
+let sess = null, tickets = [], colAtual = 'aguardando', timer = null, ocupado = false, ultimaAtu = null;
+
+function avisar(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--wood-2);border:1px solid var(--gold);padding:10px 16px;border-radius:10px;z-index:50;max-width:92%;text-align:center'; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+function estadoTxt(txt, erro) { const e = $('#estado'); e.textContent = txt; e.className = 'estado' + (erro ? ' erro' : ''); }
+
+/* ----- sessão ----- */
+function guardar(j) {
+  sess = { idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token, exp: Date.now() + (parseInt(j.expiresIn || j.expires_in, 10) || 3600) * 1000 };
+  try { localStorage.setItem(CHAVE, JSON.stringify(sess)); } catch (e) { /* ignora */ }
+}
+async function entrar(email, senha) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || 'ERRO'), { auth: true });
+  guardar(j);
+}
+async function renovar() {
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(sess.refreshToken) });
+  if (!r.ok) throw Object.assign(new Error('SESSAO'), { status: 401 });
+  guardar(await r.json());
+}
+async function token() {
+  if (!sess) throw Object.assign(new Error('SESSAO'), { status: 401 });
+  if (Date.now() > sess.exp - 60000) await renovar();
+  return sess.idToken;
+}
+
+/* ----- Firestore (REST) ----- */
+async function req(url, metodo, corpo) {
+  const cab = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() };
+  let r;
+  try { r = await fetch(url, { method: metodo, headers: cab, body: corpo ? JSON.stringify(corpo) : undefined }); }
+  catch (e) { throw Object.assign(new Error('REDE'), { rede: true }); }
+  if (!r.ok) { const txt = await r.text().catch(() => ''); let det = ''; try { det = JSON.parse(txt).error.message || ''; } catch (x) { det = txt.slice(0, 120); } throw Object.assign(new Error('FS' + r.status), { status: r.status, detalhe: det }); }
+  return r.json();
+}
+function fromFS(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFS);
+  if ('mapValue' in v) { const o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(k => { o[k] = fromFS(f[k]); }); return o; }
+  return null;
+}
+function msgErro(e) {
+  if (e.rede) return 'Sem conexão no momento.';
+  if (e.status === 401) return 'Sua sessão expirou. Entre de novo.';
+  if (e.status === 403) return 'Este acesso não permite essa ação.' + (e.detalhe ? ` [${e.detalhe}]` : '');
+  return 'Não foi possível concluir agora.' + (e.detalhe ? ` [${e.detalhe}]` : '');
+}
+
+/* ----- pedidos recentes (mesa e delivery) ----- */
+async function carregarTickets() {
+  // duas buscas: pedidos das últimas horas + contas de mesa ainda abertas (mesmo que tenham mais de 8 horas)
+  const desde = new Date(Date.now() - JANELA_H * 3600000).toISOString();
+  // Atenção: duas igualdades + ordenação exigem índice composto no Firestore. Por isso a ordenação
+  // das contas abertas é feita aqui, no aparelho (a tela já ordena por horário).
+  const consulta = (where, ordenar) => ({ structuredQuery: { from: [{ collectionId: 'pedidos' }], limit: 300, where, ...(ordenar ? { orderBy: [{ field: { fieldPath: 'criadoEm' }, direction: 'ASCENDING' }] } : {}) } });
+  const recentes = consulta({ fieldFilter: { field: { fieldPath: 'criadoEm' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } }, true);
+  const abertas = consulta({ compositeFilter: { op: 'AND', filters: [
+    { fieldFilter: { field: { fieldPath: 'origem' }, op: 'EQUAL', value: { stringValue: 'mesa' } } },
+    { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'novo' } } } ] } }, false);
+  const [l1, l2] = await Promise.all([req(BASE.slice(0, -1) + ':runQuery', 'POST', recentes), req(BASE.slice(0, -1) + ':runQuery', 'POST', abertas)]);
+  const vistos = new Map();
+  [...l1, ...l2].filter(x => x.document).forEach(x => { const id = x.document.name.split('/').pop(); if (!vistos.has(id)) vistos.set(id, { id, ...fromFS({ mapValue: { fields: x.document.fields || {} } }) }); });
+  const todos = [...vistos.values()].filter(p => !p.servidoEm);   // servido na mesa: sai da cozinha
+  // só o que a cozinha precisa: sem telefone, sem endereço, sem pagamento
+  tickets = todos.filter(p => p.status !== 'cancelado').map(p => ({
+    id: p.id, criadoEm: p.criadoEm, origem: p.origem, mesa: p.mesa || '', tipo: p.tipo, bairro: p.bairro || '',
+    itens: (p.itens || []).map(i => ({ nome: i.nome, qtd: i.qtd })), obs: p.obs || '', status: p.status,
+    col: p.statusCozinha || (p.status === 'novo' ? 'aguardando' : 'pronto'), colEm: p.statusCozinhaEm || p.criadoEm
+  })).filter(t => t.col !== 'pronto' || (t.status === 'novo' && minDesde(t.colEm) <= PRONTO_MAX_MIN));
+  ultimaAtu = new Date();
+}
+
+function rotuloOrigem(t) { return t.origem === 'mesa' ? 'Mesa ' + t.mesa : t.tipo === 'entrega' ? 'Entrega' + (t.bairro ? ' · ' + t.bairro : '') : 'Retirada'; }
+function cartao(t) {
+  const m = minDesde(t.criadoEm), f = faixa(m);
+  const botao = t.col === 'aguardando' ? `<button class="btn ouro" type="button" data-mudar="${esc(t.id)}" data-para="preparo">Iniciar preparo</button>`
+    : t.col === 'preparo' ? `<button class="btn ouro" type="button" data-mudar="${esc(t.id)}" data-para="pronto">Marcar pronto</button>`
+    : `<button class="btn" type="button" data-mudar="${esc(t.id)}" data-para="preparo">Voltar ao preparo</button>`;
+  return `<article class="ticket ${f}">
+    <div class="cab"><b>${esc(rotuloOrigem(t))}</b><span class="tempo ${f}">${m} min · ${hm(t.criadoEm)}</span></div>
+    <ul class="itens">${t.itens.map(i => `<li><b>${i.qtd}×</b> ${esc(i.nome)}</li>`).join('')}</ul>
+    ${t.obs ? `<div class="obs"><b>Obs.:</b> ${esc(t.obs)}</div>` : ''}
+    <div class="acao">${botao}</div>
+  </article>`;
+}
+function renderCozinha() {
+  const cols = { aguardando: [], preparo: [], pronto: [] };
+  tickets.forEach(t => { (cols[t.col] || cols.aguardando).push(t); });
+  Object.keys(cols).forEach(c => { cols[c].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm)); });
+  ['aguardando', 'preparo', 'pronto'].forEach(c => {
+    $('#n' + c[0].toUpperCase() + c.slice(1)).textContent = cols[c].length;
+    $('#lista-' + c).innerHTML = cols[c].map(cartao).join('') || '<p class="vazio">Nenhum pedido aqui.</p>';
+  });
+  $('#h-aguardando').textContent = cols.aguardando.length ? '· mais antigo há ' + minDesde(cols.aguardando[0].criadoEm) + ' min' : '';
+  estadoTxt(ultimaAtu ? 'Atualizado às ' + ultimaAtu.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
+  mostrarColuna(colAtual);
+}
+function mostrarColuna(c) {
+  colAtual = c;
+  document.querySelectorAll('#abasCol button').forEach(b => b.classList.toggle('on', b.dataset.col === c));
+  document.querySelectorAll('.coluna').forEach(s => { if (window.innerWidth < 900) s.style.display = s.dataset.col === c ? 'flex' : 'none'; else s.style.display = 'flex'; });
+}
+
+/* ----- mudar o andamento: só o campo statusCozinha (e a hora) ----- */
+async function mudar(id, para) {
+  if (ocupado) return;
+  const t = tickets.find(x => x.id === id); if (!t) return;
+  ocupado = true;
+  const antes = { col: t.col, colEm: t.colEm };
+  t.col = para; t.colEm = new Date().toISOString(); renderCozinha(); mostrarColuna(para);   // no celular, a tela acompanha o pedido
+  try {
+    const url = BASE + 'pedidos/' + encodeURIComponent(id) + '?updateMask.fieldPaths=statusCozinha&updateMask.fieldPaths=statusCozinhaEm';
+    await req(url, 'PATCH', { fields: { statusCozinha: { stringValue: para }, statusCozinhaEm: { stringValue: t.colEm } } });
+    if (para === 'pronto') avisar('Pronto. O garçom ou o entregador já foi avisado pela tela.');
+  } catch (e) {
+    t.col = antes.col; t.colEm = antes.colEm; renderCozinha();
+    avisar(msgErro(e) + ' Nada foi alterado.');
+  } finally { ocupado = false; }
+}
+
+function sairComAviso(msg) {
+  clearInterval(timer); sess = null;
+  try { localStorage.removeItem(CHAVE); } catch (e) { /* ignora */ }
+  $('#app').hidden = true; $('#login').hidden = false;
+  $('#lErro').textContent = msg; $('#lErro').hidden = false;
+}
+async function atualizar() {
+  if (!sess || document.hidden || ocupado) return;
+  try {
+    await carregarTickets();
+    $('#avisoConexao').hidden = true;
+    renderCozinha();
+  } catch (e) {
+    if (e.status === 403 || e.status === 401) { sairComAviso('O acesso da cozinha foi desativado ou expirou. Fale com o dono do restaurante.'); return; }
+    $('#avisoConexao').hidden = false;
+    $('#avisoConexao').textContent = e.rede ? 'Sem conexão no momento. A tela será atualizada quando a conexão voltar.' : msgErro(e);
+    estadoTxt(e.rede ? 'Sem conexão' : 'Erro ao carregar', true);
+  }
+}
+async function iniciarApp() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  await atualizar();
+  clearInterval(timer); timer = setInterval(atualizar, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizar(); });
+}
+
+/* ----- eventos ----- */
+$('#lEntrar').addEventListener('click', async () => {
+  const email = $('#lEmail').value.trim(), senha = $('#lSenha').value, b = $('#lEntrar');
+  $('#lErro').hidden = true;
+  if (!email || !senha) { $('#lErro').textContent = 'Informe e-mail e senha.'; $('#lErro').hidden = false; return; }
+  b.disabled = true; b.textContent = 'Entrando…';
+  try { await entrar(email, senha); await iniciarApp(); }
+  catch (e) { $('#lErro').textContent = /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(e.message) ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar. Verifique a conexão.'; $('#lErro').hidden = false; }
+  b.disabled = false; b.textContent = 'Entrar';
+});
+$('#lSenha').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lEntrar').click(); });
+$('#sair').addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch (e) { /* ignora */ } location.reload(); });
+$('#abasCol').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) mostrarColuna(b.dataset.col); });
+document.querySelector('.quadro').addEventListener('click', e => { const b = e.target.closest('[data-mudar]'); if (b) mudar(b.dataset.mudar, b.dataset.para); });
+window.addEventListener('resize', () => mostrarColuna(colAtual));
+
+/* ----- início: restaura a sessão deste aparelho, se houver ----- */
+(async () => {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.refreshToken) { sess = s; await token(); await iniciarApp(); return; } }
+  catch (e) { sess = null; }
+  $('#login').hidden = false;
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }</script>
+</body>
+</html>

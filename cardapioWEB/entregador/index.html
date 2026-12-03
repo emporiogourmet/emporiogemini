@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Entregador · Emporio Gourmet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--wood:#2c1810;--wood-2:#3d2314;--gold:#d4af37;--gold-soft:rgba(212,175,55,.35);--text:#f1e9dc;--muted:#b9a68f;--danger:#e57373;--ok:#7fbf7f;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;min-height:100vh;font-size:16px;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:1rem}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--gold-soft);color:var(--text);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:48px;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ouro{background:var(--gold);border-color:var(--gold);color:#1a0f08;font-weight:500}
+.btn.perigo{color:var(--danger);border-color:rgba(229,115,115,.6)}
+.btn.fino{min-height:38px;padding:6px 12px;font-size:.88rem}
+.erro{color:var(--danger);font-size:.9rem;margin-top:8px}
+.meta{color:var(--muted);font-size:.85rem}
+input[type=email],input[type=password],input[type=number]{width:100%;background:var(--wood);border:1px solid var(--wood-2);border-radius:8px;color:var(--text);padding:12px;margin-top:6px}
+input:focus{outline:none;border-color:var(--gold)}
+.topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(var(--wood),#1d0f09);border-bottom:1px solid var(--gold);padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.topo h1{font-family:var(--serif);color:var(--gold);font-size:1.5rem;font-weight:600;letter-spacing:.06em}
+.estado{font-size:.78rem;color:var(--muted)}
+.estado.erro{color:var(--danger)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.caixa{width:min(360px,100%);background:linear-gradient(160deg,var(--wood-2),var(--wood));border:1px solid var(--gold);border-radius:10px;padding:26px 22px;display:flex;flex-direction:column;gap:12px}
+.caixa h1{font-family:var(--serif);color:var(--gold);font-size:1.9rem;text-align:center}
+.caixa p{color:var(--muted);text-align:center;font-size:.92rem}
+.aviso{margin:10px 14px;padding:10px 14px;border:1px solid var(--danger);color:var(--danger);border-radius:8px;font-size:.92rem}
+.resumo-rotas{padding:12px 14px 0;max-width:720px;margin:0 auto}
+.resumo-rotas .btn{width:100%}
+.grupo{max-width:720px;margin:14px auto 0;padding:0 14px}
+.grupo-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--gold-soft);padding-bottom:6px;margin-bottom:10px;flex-wrap:wrap}
+.grupo-cab h2{font-family:var(--serif);color:var(--gold);font-size:1.4rem;font-weight:600}
+.lista{display:flex;flex-direction:column;gap:12px;padding:0 0 20px}
+.entrega{background:linear-gradient(160deg,var(--wood-2),var(--wood));border:1px solid var(--gold-soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.entrega.saiu{border-color:var(--ok)}
+.entrega .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.entrega .cab b{font-family:var(--serif);font-size:1.4rem;color:var(--gold);font-weight:700}
+.entrega .tempo{font-size:.9rem;color:var(--muted)}
+.endereco{font-size:1.08rem;line-height:1.4}
+.cobrar{background:rgba(212,175,55,.1);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cobrar strong{font-family:var(--serif);color:var(--gold);font-size:1.5rem}
+.itens{list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.98rem}
+.obs{background:rgba(224,180,88,.12);border:1px dashed #e0b458;border-radius:8px;padding:8px 10px;font-size:.95rem}
+.saida{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.saida label{font-size:.85rem;color:var(--muted);flex:1;min-width:140px}
+.saida input{margin-top:4px;padding:10px}
+.acoes{display:grid;grid-template-columns:1fr;gap:8px}
+.pag-box{background:rgba(0,0,0,.25);border:1px solid var(--gold-soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pag-linha{display:grid;grid-template-columns:1fr 110px auto;gap:6px;align-items:center}
+.pag-linha select,.pag-linha input{background:var(--wood);border:1px solid var(--wood-2);border-radius:8px;color:var(--text);padding:10px;min-height:44px;width:100%}
+.pag-linha button{min-height:44px;min-width:44px;border-radius:8px;background:transparent;border:1px solid var(--wood-2);color:var(--danger);cursor:pointer}
+.pag-res{font-size:.95rem}
+.pag-res.ok{color:var(--ok)}.pag-res.falta{color:var(--danger)}.pag-res.troco{color:var(--gold)}
+.calc{border-top:1px dashed var(--gold-soft);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.calc label{font-size:.85rem;color:var(--muted)}
+.calc input{background:var(--wood);border:1px solid var(--wood-2);border-radius:8px;color:var(--text);padding:10px;margin-top:4px;width:100%;min-height:44px}
+.calc strong{font-family:var(--serif);color:var(--gold);font-size:1.3rem}
+.btn-mini{min-height:38px;padding:6px 12px;border-radius:8px;background:transparent;border:1px solid var(--gold-soft);color:var(--text);cursor:pointer;font-size:.9rem}
+.btn-mini.ligado{border-color:var(--gold);color:var(--gold)}
+@media(min-width:520px){.acoes{grid-template-columns:1fr 1fr}}
+.vazio{color:var(--muted);text-align:center;padding:40px 0;font-style:italic}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--wood-2);border:1px solid var(--gold);padding:10px 16px;border-radius:10px;z-index:50;max-width:92%;text-align:center}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../icones/icon-192.png">
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="caixa" id="formLogin" onsubmit="return false">
+    <h1>Entregador</h1>
+    <p>Entre com a conta de entregador.</p>
+    <input type="email" id="lEmail" autocomplete="username" placeholder="E-mail" aria-label="E-mail">
+    <input type="password" id="lSenha" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+    <p class="erro" id="lErro" hidden></p>
+    <button class="btn ouro" type="button" id="lEntrar">Entrar</button>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <header class="topo">
+    <span class="estado" id="estado"></span>
+    <h1>Entregas</h1>
+    <button class="btn fino" type="button" id="sair">Sair</button>
+  </header>
+  <div class="aviso" id="avisoConexao" hidden></div>
+  <div class="resumo-rotas" id="resumoRotas" hidden>
+    <button class="btn ouro" type="button" id="rotaTodas">🗺️ Rota com todas as paradas</button>
+    <p class="meta" id="avisoRota" style="margin-top:6px"></p>
+  </div>
+  <div id="lista"></div>
+</main>
+
+<script>
+/* ===== Entregador · Emporio Gourmet ===== */
+const FB = { apiKey: 'AIzaSyBKJx04K3Ei8Sz-lr4csPN-Go33TehTL6s', projectId: 'empoprio' };
+const BASE = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/`;
+const CHAVE = 'emporio-entregador-sessao';
+const MAX_PARADAS = 10;          // limite de paradas numa rota do Google Maps (o restante vai em outra rota)
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const minDesde = iso => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+const soDigitos = t => String(t || '').replace(/\D/g, '');
+const telBR = t => { const d = soDigitos(t); return d.length > 11 && d.startsWith('55') ? d : '55' + d; };
+
+let sess = null, entregas = [], timer = null, ocupado = false, confirmando = null;
+
+function avisar(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function estadoTxt(txt, erro) { const e = $('#estado'); e.textContent = txt; e.className = 'estado' + (erro ? ' erro' : ''); }
+
+/* ----- sessão ----- */
+function guardar(j) {
+  sess = { idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token, exp: Date.now() + (parseInt(j.expiresIn || j.expires_in, 10) || 3600) * 1000 };
+  try { localStorage.setItem(CHAVE, JSON.stringify(sess)); } catch (e) { /* ignora */ }
+}
+async function entrar(email, senha) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || 'ERRO'), { auth: true });
+  guardar(j);
+}
+async function renovar() {
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(sess.refreshToken) });
+  if (!r.ok) throw Object.assign(new Error('SESSAO'), { status: 401 });
+  guardar(await r.json());
+}
+async function token() {
+  if (!sess) throw Object.assign(new Error('SESSAO'), { status: 401 });
+  if (Date.now() > sess.exp - 60000) await renovar();
+  return sess.idToken;
+}
+
+/* ----- Firestore (REST) ----- */
+async function req(url, metodo, corpo) {
+  const cab = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() };
+  let r;
+  try { r = await fetch(url, { method: metodo, headers: cab, body: corpo ? JSON.stringify(corpo) : undefined }); }
+  catch (e) { throw Object.assign(new Error('REDE'), { rede: true }); }
+  if (!r.ok) { const txt = await r.text().catch(() => ''); let det = ''; try { det = JSON.parse(txt).error.message || ''; } catch (x) { det = txt.slice(0, 120); } throw Object.assign(new Error('FS' + r.status), { status: r.status, detalhe: det }); }
+  return r.json();
+}
+function fromFS(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFS);
+  if ('mapValue' in v) { const o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(k => { o[k] = fromFS(f[k]); }); return o; }
+  return null;
+}
+function msgErro(e) {
+  if (e.rede) return 'Sem conexão no momento.';
+  if (e.status === 401) return 'Sua sessão expirou. Entre de novo.';
+  if (e.status === 403) return 'Este acesso não permite essa ação.' + (e.detalhe ? ` [${e.detalhe}]` : '');
+  return 'Não foi possível concluir agora.' + (e.detalhe ? ` [${e.detalhe}]` : '');
+}
+
+/* ----- entregas: pedidos de delivery prontos e ainda não entregues ----- */
+async function carregarEntregas() {
+  const corpo = { structuredQuery: { from: [{ collectionId: 'pedidos' }], limit: 200,
+    where: { compositeFilter: { op: 'AND', filters: [
+      { fieldFilter: { field: { fieldPath: 'origem' }, op: 'EQUAL', value: { stringValue: 'delivery' } } },
+      { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'novo' } } } ] } } } };
+  const linhas = await req(BASE.slice(0, -1) + ':runQuery', 'POST', corpo);
+  entregas = linhas.filter(x => x.document)
+    .map(x => ({ id: x.document.name.split('/').pop(), ...fromFS({ mapValue: { fields: x.document.fields || {} } }) }))
+    .filter(p => p.statusCozinha === 'pronto' && p.tipo === 'entrega')
+    .sort((a, b) => String(a.statusCozinhaEm || a.criadoEm).localeCompare(String(b.statusCozinhaEm || b.criadoEm)));
+}
+
+/* ----- rotas ----- */
+const paradaDe = p => p.localizacao && p.localizacao.lat != null ? `${p.localizacao.lat},${p.localizacao.lng}` : [p.endereco, p.bairro].filter(Boolean).join(', ');
+function linkRota(lista) {
+  const paradas = lista.slice(0, MAX_PARADAS).map(paradaDe).filter(Boolean);
+  if (!paradas.length) return null;
+  const destino = paradas[paradas.length - 1], meio = paradas.slice(0, -1);
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}&travelmode=driving`;
+  if (meio.length) url += '&waypoints=' + meio.map(encodeURIComponent).join('|');
+  return { url, sobra: Math.max(0, lista.length - MAX_PARADAS), usadas: paradas.length };
+}
+const linkRotaUnica = p => linkRota([p]).url;
+
+/* ----- mensagem ao cliente (abre o WhatsApp do entregador já preenchido) ----- */
+function linkAvisoCliente(p, eta) {
+  const endereco = [p.endereco, p.bairro].filter(Boolean).join(', ');
+  const texto = `Olá, ${p.cliente || ''}! Seu pedido da Emporio Gourmet saiu para entrega e deve chegar em cerca de ${eta} minutos.\n\nPor favor, confirme se o endereço está correto: ${endereco}${p.complemento ? ' (' + p.complemento + ')' : ''}. Obrigado!`;
+  return `https://wa.me/${telBR(p.telefone)}?text=${encodeURIComponent(texto)}`;
+}
+
+/* ----- tela ----- */
+/* ----- pagamento: formas combinadas com o cliente, calculadora de troco e finalização ----- */
+const FORMAS = ['Pix', 'Dinheiro', 'Cartão débito', 'Cartão crédito'];
+const CALC_KEY = 'emporio-entregador-calc';
+let calcLigada = (() => { try { return localStorage.getItem(CALC_KEY) === '1'; } catch (e) { return false; } })();
+let rascunho = {};          // id do pedido -> [{ metodo, valor }]
+let finalizando = null;     // id aguardando a segunda confirmação
+const calcValores = {};     // id -> { a, b, troco } da calculadora (não se perde ao redesenhar)
+const soma = arr => arr.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+const arredonda = v => Math.round(v * 100) / 100;
+const fmtVal = v => Number(v || 0).toFixed(2).replace('.', ',');
+function formasIniciais(p) {
+  if (Array.isArray(p.pagamentos) && p.pagamentos.length) return p.pagamentos.map(x => ({ metodo: x.metodo, valor: Number(x.valor) || 0 }));
+  const metodo = p.pagamento === 'Pix' ? 'Pix' : p.pagamento === 'Dinheiro' ? 'Dinheiro' : p.pagamento === 'Cartão débito' ? 'Cartão débito' : 'Cartão crédito';
+  return [{ metodo, valor: Number(p.total) || 0 }];
+}
+function formas(p) { if (!rascunho[p.id]) rascunho[p.id] = formasIniciais(p); return rascunho[p.id]; }
+function resumoPagamento(p) {
+  const lista = formas(p), total = Number(p.total) || 0, somaFormas = arredonda(soma(lista));
+  const dinheiro = lista.filter(x => x.metodo === 'Dinheiro').reduce((s, x) => s + (Number(x.valor) || 0), 0);
+  const diferenca = arredonda(somaFormas - total);
+  if (Math.abs(diferenca) < 0.005) return { classe: 'ok', texto: `Conferido: ${brl(somaFormas)}` };
+  if (diferenca < 0) return { classe: 'falta', texto: `Faltam ${brl(-diferenca)}` };
+  return { classe: 'falta', texto: `Sobram ${brl(diferenca)} (ajuste as formas)` };
+}
+function pagBox(p) {
+  const lista = formas(p), res = resumoPagamento(p), total = Number(p.total) || 0;
+  const restante = arredonda(total - soma(lista.filter(x => x.metodo !== 'Dinheiro')));
+  const dinheiro = lista.find(x => x.metodo === 'Dinheiro');
+  return `<div class="pag-box" data-pag="${esc(p.id)}">
+    <div class="cab"><b>Pagamento</b><button type="button" class="btn-mini ${calcLigada ? 'ligado' : ''}" data-calc-toggle>Calculadora: ${calcLigada ? 'ligada' : 'desligada'}</button></div>
+    ${lista.map((x, i) => `<div class="pag-linha">
+        <select data-pm="metodo" data-id="${esc(p.id)}" data-i="${i}" aria-label="Forma de pagamento">${FORMAS.map(f => `<option ${f === x.metodo ? 'selected' : ''}>${f}</option>`).join('')}</select>
+        <input type="number" inputmode="decimal" step="0.01" min="0" value="${fmtVal(x.valor)}" data-pm="valor" data-id="${esc(p.id)}" data-i="${i}" aria-label="Valor em ${esc(x.metodo)}">
+        <button type="button" data-pm="rm" data-id="${esc(p.id)}" data-i="${i}" ${lista.length < 2 ? 'hidden' : ''} aria-label="Remover esta forma">✕</button></div>`).join('')}
+    <button type="button" class="btn-mini" data-pm="add" data-id="${esc(p.id)}" style="align-self:flex-start">+ Outra forma de pagamento</button>
+    <div class="pag-res ${res.classe}" data-res="${esc(p.id)}">${res.texto}</div>
+    ${calcLigada ? `<div class="calc" data-calc="${esc(p.id)}">
+        <label>Total a cobrar agora (R$)<input type="number" inputmode="decimal" step="0.01" data-cc="a" data-id="${esc(p.id)}" value="${fmtVal(restante)}"></label>
+        <label>Valor entregue pelo cliente em dinheiro (R$)<input type="number" inputmode="decimal" step="0.01" data-cc="b" data-id="${esc(p.id)}" placeholder="Ex.: 50" value="${calcValores[p.id] && calcValores[p.id].b != null ? fmtVal(calcValores[p.id].b) : ''}"></label>
+        <div>Troco: <strong data-cc="troco" data-id="${esc(p.id)}" data-troco="${calcValores[p.id] && calcValores[p.id].troco != null && calcValores[p.id].troco >= 0 ? fmtVal(calcValores[p.id].troco) : ''}">${textoTroco(p.id)}</strong></div>
+        <button type="button" class="btn-mini" data-cc="usar" data-id="${esc(p.id)}" ${dinheiro ? '' : ''}>Usar o valor entregue como Dinheiro</button>
+      </div>` : ''}
+    <div class="acoes"><button class="btn" type="button" data-salvar-pag="${esc(p.id)}">Salvar forma de pagamento</button></div>
+  </div>`;
+}
+function textoTroco(id) {
+  const c = calcValores[id]; if (!c || c.troco == null) return '—';
+  return c.troco >= 0 ? brl(c.troco) : 'Falta ' + brl(-c.troco);
+}
+function atualizarResumo(id) {
+  const p = entregas.find(x => x.id === id); if (!p) return;
+  const res = resumoPagamento(p), el = document.querySelector(`[data-res="${id}"]`);
+  if (el) { el.className = 'pag-res ' + res.classe; el.textContent = res.texto; }
+}
+function pagamentoSalvo(lista) { return lista.map(x => x.metodo + (lista.length > 1 ? ' ' + brl(x.valor) : '')).join(' + '); }
+function dadosPagamento(p) {
+  const lista = formas(p).map(x => ({ metodo: x.metodo, valor: arredonda(Number(x.valor) || 0) }));
+  const dinheiro = lista.filter(x => x.metodo === 'Dinheiro').reduce((s, x) => s + x.valor, 0);
+  return { lista, texto: pagamentoSalvo(lista), dinheiro };
+}
+function fsValorE(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'string') return { stringValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(fsValorE) } };
+  const f = {}; Object.keys(v).forEach(k => { f[k] = fsValorE(v[k]); }); return { mapValue: { fields: f } };
+}
+async function salvarPagamento(id, finalizar) {
+  const p = entregas.find(x => x.id === id); if (!p) return false;
+  const d = dadosPagamento(p);
+  if (d.lista.some(x => !(x.valor > 0))) { avisar('Cada forma de pagamento precisa de um valor maior que zero.'); return false; }
+  const diferenca = arredonda(soma(d.lista) - (Number(p.total) || 0));
+  if (finalizar && Math.abs(diferenca) >= 0.005) { avisar(diferenca < 0 ? `Faltam ${brl(-diferenca)} para fechar o total.` : `Sobram ${brl(diferenca)}. Ajuste as formas antes de finalizar.`); return false; }
+  const campos = { pagamento: d.texto, pagamentos: d.lista.map(x => ({ metodo: x.metodo, valor: x.valor })) };
+  const cc = document.querySelector(`[data-cc="troco"][data-id="${id}"]`);
+  if (d.dinheiro > 0 && calcValores[id] && calcValores[id].troco != null && calcValores[id].troco >= 0) campos.troco = fmtVal(calcValores[id].troco);
+  if (finalizar) { campos.status = 'entregue'; campos.entregueEm = new Date().toISOString(); campos.pagoEm = campos.entregueEm; }
+  const mascara = Object.keys(campos).map(k => 'updateMask.fieldPaths=' + k).join('&');
+  const fields = {}; Object.keys(campos).forEach(k => { fields[k] = fsValorE(campos[k]); });
+  await req(BASE + 'pedidos/' + encodeURIComponent(id) + '?' + mascara, 'PATCH', { fields });
+  p.pagamento = campos.pagamento; p.pagamentos = campos.pagamentos; if (campos.troco) p.troco = campos.troco;
+  return true;
+}
+async function salvarPag(id, btn) {
+  if (ocupado) return; ocupado = true; btn.disabled = true;
+  try { if (await salvarPagamento(id, false)) avisar('Forma de pagamento salva no painel.'); }
+  catch (e) { avisar(msgErro(e)); }
+  finally { ocupado = false; btn.disabled = false; }
+}
+async function finalizar(id, btn) {
+  if (ocupado) return;
+  if (finalizando !== id) { finalizando = id; renderEntregas(); setTimeout(() => { if (finalizando === id) { finalizando = null; renderEntregas(); } }, 4000); return; }
+  ocupado = true; btn.disabled = true;
+  try {
+    if (await salvarPagamento(id, true)) {
+      entregas = entregas.filter(p => p.id !== id); finalizando = null; delete rascunho[id]; delete calcValores[id]; renderEntregas();
+      avisar('Entrega finalizada e pagamento registrado. Obrigado!');
+    } else { finalizando = null; renderEntregas(); }
+  } catch (e) { avisar(msgErro(e)); finalizando = null; renderEntregas(); }
+  finally { ocupado = false; }
+}
+
+/* eventos da área de pagamento (não redesenham a tela enquanto o entregador digita) */
+document.addEventListener('input', e => {
+  const c = e.target, box = c.closest && c.closest('[data-pag]'); if (!box) return;
+  const id = box.dataset.pag;
+  if (c.dataset.pm === 'valor') { const x = formas(entregas.find(p => p.id === id))[Number(c.dataset.i)]; x.valor = Number(c.value) || 0; atualizarResumo(id); }
+  if (c.dataset.cc === 'a' || c.dataset.cc === 'b') {
+    const p = entregas.find(x => x.id === id);
+    const a = Number(box.querySelector('[data-cc="a"]').value) || 0, bRaw = box.querySelector('[data-cc="b"]').value;
+    const b2 = bRaw === '' ? null : Number(bRaw);
+    const dinheiro = formas(p).filter(x => x.metodo === 'Dinheiro').reduce((s, x) => s + (Number(x.valor) || 0), 0);
+    const base = dinheiro || a;
+    calcValores[id] = { a, b: b2, troco: b2 != null && b2 > 0 ? arredonda(b2 - base) : null };
+    const troco = document.querySelector(`[data-cc="troco"][data-id="${id}"]`);
+    if (troco) { troco.textContent = textoTroco(id); troco.dataset.troco = calcValores[id].troco != null && calcValores[id].troco >= 0 ? fmtVal(calcValores[id].troco) : ''; }
+  }
+});
+document.addEventListener('change', e => {
+  const c = e.target, box = c.closest && c.closest('[data-pag]'); if (!box) return;
+  const id = box.dataset.pag, p = entregas.find(x => x.id === id); if (!p) return;
+  if (c.dataset.pm === 'metodo') { formas(p)[Number(c.dataset.i)].metodo = c.value; }
+  if (c.dataset.pm === 'valor') { formas(p)[Number(c.dataset.i)].valor = Number(c.value) || 0; }
+  if (c.dataset.pm === 'metodo' || c.dataset.pm === 'valor') atualizarResumo(id);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.calcToggle !== undefined) { calcLigada = !calcLigada; try { localStorage.setItem(CALC_KEY, calcLigada ? '1' : '0'); } catch (x) { /* ignora */ } renderEntregas(); return; }
+  if (b.dataset.pm === 'add' || b.dataset.pm === 'rm') {
+    const p = entregas.find(x => x.id === b.dataset.id); if (!p) return;
+    const lista = formas(p);
+    if (b.dataset.pm === 'add') lista.push({ metodo: lista.some(x => x.metodo === 'Dinheiro') ? 'Pix' : 'Dinheiro', valor: 0 });
+    else if (lista.length > 1) lista.splice(Number(b.dataset.i), 1);
+    renderEntregas(); return;
+  }
+  if (b.dataset.cc === 'usar') {
+    const id = b.dataset.id, p = entregas.find(x => x.id === id), box = document.querySelector(`[data-calc="${id}"]`);
+    const troco = document.querySelector(`[data-cc="troco"][data-id="${id}"]`);
+    const recebido = Number(box.querySelector('[data-cc="b"]').value) || 0, restante = Number(box.querySelector('[data-cc="a"]').value) || 0;
+    void troco;
+    const valorDinheiro = arredonda(Math.min(recebido || 0, restante));
+    const lista = formas(p); const i = lista.findIndex(x => x.metodo === 'Dinheiro');
+    if (i >= 0) lista[i].valor = valorDinheiro; else lista.push({ metodo: 'Dinheiro', valor: valorDinheiro });
+    renderEntregas(); return;
+  }
+  if (b.dataset.salvarPag) return salvarPag(b.dataset.salvarPag, b);
+  if (b.dataset.finalizar) return finalizar(b.dataset.finalizar, b);
+});
+
+function cartao(p) {
+  const tel = telBR(p.telefone), loc = p.localizacao;
+  const saiu = !!p.saiuEm;
+  return `<article class="entrega ${saiu ? 'saiu' : ''}" data-id="${esc(p.id)}">
+    <div class="cab"><b>${esc(p.cliente || 'Cliente')}</b><span class="tempo">${saiu ? `saiu há ${minDesde(p.saiuEm)} min` : `pronto há ${minDesde(p.statusCozinhaEm || p.criadoEm)} min`} · pedido ${hm(p.criadoEm)}</span></div>
+    <div class="endereco">${esc(p.endereco || 'Sem endereço')}${p.complemento ? ' — ' + esc(p.complemento) : ''}<br><span class="meta">${esc(p.bairro || '')}</span></div>
+    <div class="meta">${loc && loc.lat != null ? `📍 Localização enviada pelo cliente (precisão de ~${esc(loc.precisao)} m)` : '⚠️ Sem localização: confirme o endereço com o cliente'}</div>
+    <div class="cobrar"><span>Total do pedido</span><strong>${brl(p.total)}</strong></div>
+    ${pagBox(p)}
+    <ul class="itens">${(p.itens || []).map(i => `<li><b>${i.qtd}×</b> ${esc(i.nome)}</li>`).join('')}</ul>
+    ${p.obs ? `<div class="obs"><b>Obs.:</b> ${esc(p.obs)}</div>` : ''}
+    <div class="saida">
+      <label>Previsão de chegada (minutos)<input type="number" min="5" max="120" step="5" value="30" data-eta="${esc(p.id)}" aria-label="Previsão em minutos"></label>
+      <button class="btn ${saiu ? '' : 'ouro'}" type="button" data-saida="${esc(p.id)}">${saiu ? '📲 Avisar o cliente de novo' : '🛵 Saí para entrega'}</button>
+    </div>
+    <div class="acoes">
+      <a class="btn" href="${esc(linkRotaUnica(p))}" target="_blank" rel="noopener">🗺️ Rota até este cliente</a>
+      ${tel ? `<a class="btn" href="tel:+${esc(tel)}">📞 Ligar para o cliente</a>` : ''}
+      <button class="btn ${finalizando === p.id ? 'perigo' : 'ouro'}" type="button" data-finalizar="${esc(p.id)}">${finalizando === p.id ? 'Confirmar: entrega feita e pago' : '✔ Finalizar entrega (pago)'}</button>
+    </div>
+  </article>`;
+}
+function renderEntregas() {
+  // agrupa por bairro, na ordem em que os pedidos ficaram prontos
+  const grupos = new Map();
+  entregas.forEach(p => { const k = p.bairro || 'Sem bairro'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(p); });
+  let html = '';
+  grupos.forEach((lista, bairro) => {
+    const rota = linkRota(lista);
+    html += `<section class="grupo"><div class="grupo-cab"><h2>${esc(bairro)} <span class="meta">(${lista.length})</span></h2>
+      ${lista.length > 1 && rota ? `<a class="btn fino" href="${esc(rota.url)}" target="_blank" rel="noopener">🗺️ Rota do bairro</a>` : ''}</div>
+      <div class="lista">${lista.map(cartao).join('')}</div></section>`;
+  });
+  $('#lista').innerHTML = html || '<p class="vazio">Nenhuma entrega pronta no momento.</p>';
+  $('#resumoRotas').hidden = !entregas.length;
+  const rotaGeral = linkRota(entregas);
+  $('#avisoRota').textContent = rotaGeral && rotaGeral.sobra ? `A rota leva as ${MAX_PARADAS} primeiras paradas. As outras ${rotaGeral.sobra} ficam para a próxima rota.` : '';
+  estadoTxt(entregas.length ? `${entregas.length} ${entregas.length === 1 ? 'entrega' : 'entregas'} pronta(s)` : '');
+}
+
+/* saída: abre o WhatsApp do cliente primeiro (ação do toque), depois registra a hora */
+async function sair(id, btn) {
+  if (ocupado) return;
+  const p = entregas.find(x => x.id === id); if (!p) return;
+  const eta = Math.max(5, Math.min(120, Number((document.querySelector(`[data-eta="${id}"]`) || {}).value) || 30));
+  window.open(linkAvisoCliente(p, eta), '_blank', 'noopener');
+  if (p.saiuEm) return;   // só reenvia o aviso
+  ocupado = true; btn.disabled = true;
+  try {
+    const agora = new Date().toISOString();
+    await req(BASE + 'pedidos/' + encodeURIComponent(id) + '?updateMask.fieldPaths=saiuEm', 'PATCH', { fields: { saiuEm: { stringValue: agora } } });
+    p.saiuEm = agora; renderEntregas(); avisar('Saída registrada. Confirme a mensagem enviada ao cliente.');
+  } catch (e) { avisar(msgErro(e)); }
+  finally { ocupado = false; }
+}
+
+/* marcar como entregue: duplo toque (evita marcar por engano) */
+async function entregar(id, btn) {
+  if (ocupado) return;
+  if (confirmando !== id) { confirmando = id; renderEntregas(); setTimeout(() => { if (confirmando === id) { confirmando = null; renderEntregas(); } }, 4000); return; }
+  ocupado = true; btn.disabled = true;
+  try {
+    const agora = new Date().toISOString();
+    await req(BASE + 'pedidos/' + encodeURIComponent(id) + '?updateMask.fieldPaths=status&updateMask.fieldPaths=entregueEm',
+      'PATCH', { fields: { status: { stringValue: 'entregue' }, entregueEm: { stringValue: agora } } });
+    entregas = entregas.filter(p => p.id !== id); confirmando = null; renderEntregas();
+    avisar('Entrega registrada. Obrigado!');
+  } catch (e) { avisar(msgErro(e)); confirmando = null; renderEntregas(); }
+  finally { ocupado = false; }
+}
+
+function sairComAviso(msg) {
+  clearInterval(timer); sess = null;
+  try { localStorage.removeItem(CHAVE); } catch (e) { /* ignora */ }
+  $('#app').hidden = true; $('#login').hidden = false;
+  $('#lErro').textContent = msg; $('#lErro').hidden = false;
+}
+async function atualizar() {
+  if (!sess || document.hidden || ocupado || confirmando || finalizando) return;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.pag-box')) return;   // não apaga o que está sendo digitado
+  try {
+    await carregarEntregas();
+    $('#avisoConexao').hidden = true;
+    renderEntregas();
+  } catch (e) {
+    if (e.status === 403 || e.status === 401) { sairComAviso('O acesso de entregador foi desativado ou expirou. Fale com o dono do restaurante.'); return; }
+    $('#avisoConexao').hidden = false;
+    $('#avisoConexao').textContent = e.rede ? 'Sem conexão no momento. A lista será atualizada quando a conexão voltar.' : msgErro(e);
+    estadoTxt(e.rede ? 'Sem conexão' : 'Erro ao carregar', true);
+  }
+}
+async function iniciarApp() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  await atualizar();
+  clearInterval(timer); timer = setInterval(atualizar, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizar(); });
+}
+
+/* ----- eventos ----- */
+$('#lEntrar').addEventListener('click', async () => {
+  const email = $('#lEmail').value.trim(), senha = $('#lSenha').value, b = $('#lEntrar');
+  $('#lErro').hidden = true;
+  if (!email || !senha) { $('#lErro').textContent = 'Informe e-mail e senha.'; $('#lErro').hidden = false; return; }
+  b.disabled = true; b.textContent = 'Entrando…';
+  try { await entrar(email, senha); await iniciarApp(); }
+  catch (e) { $('#lErro').textContent = /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(e.message) ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar. Verifique a conexão.'; $('#lErro').hidden = false; }
+  b.disabled = false; b.textContent = 'Entrar';
+});
+$('#lSenha').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lEntrar').click(); });
+$('#sair').addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch (e) { /* ignora */ } location.reload(); });
+$('#lista').addEventListener('click', e => {
+  const s = e.target.closest('[data-saida]'); if (s) return sair(s.dataset.saida, s);
+  const b = e.target.closest('[data-entregar]'); if (b) entregar(b.dataset.entregar, b);
+});
+$('#rotaTodas').addEventListener('click', () => { const r = linkRota(entregas); if (r) window.open(r.url, '_blank', 'noopener'); });
+
+/* ----- início ----- */
+(async () => {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.refreshToken) { sess = s; await token(); await iniciarApp(); return; } }
+  catch (e) { sess = null; }
+  $('#login').hidden = false;
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }</script>
+</body>
+</html>
